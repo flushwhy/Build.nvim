@@ -1,0 +1,18 @@
+blank_issues_enabled: false
+contact_links:
+  # Repo-relative links keep this file usable before a remote is chosen.
+  - name: Questions and ideas
+    url: ../../discussions
+    about: Ask questions or propose ideas in GitHub Discussions before opening an issue.
+  - name: Documentation
+    url: ../../README.md
+    about: Setup, configuration, commands, API, and auto-detection reference.
+  - name: Demo transcript
+    url: ../../docs/demo.md
+    about: Example build popup, :BuildDetect output, and task-list preview.
+  - name: Vim help
+    url: ../../doc/build.txt
+    about: The :help build.nvim reference shipped with the plugin.
+  - name: Contributing guide
+    url: ../../CONTRIBUTING.md
+    about: Development setup, make targets, and the pull-request workflow.

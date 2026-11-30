@@ -1,0 +1,296 @@
+*build.nvim*	Run builds in Neovim with an ASCII animation
+
+Author:  build.nvim contributors
+License: MIT
+
+==============================================================================
+INTRODUCTION						*build-introduction*
+
+build.nvim runs a shell build command asynchronously while a floating window
+animates a flower growing, two stickmen fighting, or an Asciimation-inspired
+space crawl. When the command exits, the popup shows success, failure, or
+cancellation, the elapsed time, and the tail of the captured output. Failed
+output is also loaded into the quickfix list.
+
+No plugin dependencies. Requires Neovim 0.9 or newer.
+
+==============================================================================
+SETUP							*build-setup*
+
+>
+  require("build").setup({
+    command = "make",          -- fallback command
+    detect = false,            -- true to auto-detect from project files
+    detect_notify = true,
+    project_config = true,     -- read .build.nvim.lua when present
+    tasks = true,              -- discover named build tasks
+    task_notify = true,
+    animation = "flower",      -- scene name | "random" | "none" | custom
+    fps = 8,
+    min_duration = 2500,
+    random_start = true,       -- begin each build at a random frame
+    width = 0.55,
+    height = 0.55,
+    border = "rounded",
+    title = " build.nvim ",
+    tail_lines = 12,
+    output_on_failure = false,
+    output_max_width = nil,
+    quickfix = true,
+    history_limit = 50,
+    keymap = "<leader>b",      -- false to disable
+    on_success = nil,
+    on_failure = nil,
+  })
+<
+
+Calling setup() is optional; without it the defaults above are used.
+
+==============================================================================
+COMMANDS						*build-commands*
+
+						*:Build*
+:Build [cmd]		Run the resolved command. An explicit shell command always
+			wins. A single word matching a discovered task name runs
+			that task; otherwise detection and project config are used.
+
+						*:BuildCancel*
+:BuildCancel		Stop the running build and show a cancelled result.
+
+						*:BuildDetect*
+:BuildDetect		Print the command that would run, with its source.
+
+						*:BuildTasks*
+:BuildTasks		Pick a discovered task with |vim.ui.select|.
+
+						*:BuildLast*
+:BuildLast		Rerun the previous build command.
+
+						*:BuildOutput*
+:BuildOutput		Show full output from the last build in a scratch window.
+
+						*:BuildStatus*
+:BuildStatus		Print a statusline-friendly status string.
+
+In the popup, q and <Esc> cancel a running build. After completion they simply
+close the window. The default keymap <leader>b can be changed or disabled with
+the `keymap` option.
+
+==============================================================================
+API							*build-api*
+
+						*build.build()*
+build.build([cmd])			Start a build and return its session table.
+
+						*build.cancel()*
+build.cancel()				Cancel the running build.
+
+						*build.dismiss()*
+build.dismiss()				Close the popup without cancelling.
+
+						*build.is_running()*
+build.is_running()			Return true while a build is running.
+
+						*build.resolve()*
+build.resolve([cmd])			Return the command that would run, plus info.
+			Includes task, project config, detector, and fallback.
+
+						*build.detect()*
+build.detect([force])			Return `command, info`. With `force` true,
+			built-in detection is used regardless of config.
+
+						*build.project()*
+build.project()				Return `.build.nvim.lua` options and path.
+
+						*build.tasks()*
+build.tasks()				List discovered tasks.
+
+						*build.task_names()*
+build.task_names()			List sorted task names for completion.
+
+						*build.history()*
+build.history()				Return recent result snapshots.
+
+						*build.last()*
+build.last()				Return the most recent result snapshot.
+
+						*build.status()*
+build.status()				Return `{ state, command, elapsed, ok, code, last }`.
+
+						*build.statusline()*
+build.statusline([opts])		Format the status for a statusline.
+
+						*build.show_output()*
+build.show_output()			Open the full output panel for the last build.
+
+						*build.set_animation()*
+build.set_animation(name)		Switch scene at runtime.
+
+						*build.scenes()*
+build.scenes()				List built-in scene names.
+
+Callbacks receive a result table:
+
+>
+  {
+    command = "cargo build",
+    ok = true,
+    code = 0,
+    elapsed = 2.34,
+    output = { "...", "..." },
+    stdout = { "..." },
+    stderr = { "..." },
+  }
+<
+
+==============================================================================
+EVENTS							*build-events*
+
+Subscribe to User autocmds instead of polling:
+
+>
+  vim.api.nvim_create_autocmd("User", {
+    pattern = "BuildNvimDone",
+    callback = function(args)
+      print(args.data.command, args.data.ok)
+    end,
+  })
+<
+
+						*BuildNvimStart*
+BuildNvimStart				data = { command, cwd }
+
+						*BuildNvimDone*
+BuildNvimDone				data = result table
+
+						*BuildNvimCancel*
+BuildNvimCancel				data = { command }
+
+==============================================================================
+AUTO-DETECTION					*build-detect*
+
+Set `detect = true` to look for build files from the buffer directory (when
+outside the working directory) or the working directory, walking upward. The
+nearest directory wins; within a directory, markers are checked in this order:
+Cargo.toml, go.mod, build.zig, *.odin, *.nimble, v.mod, dub.json/dub.sdl,
+shard.yml, Package.swift, rebar.config, build.sbt, Project.toml, CMakeLists.txt,
+meson.build, Bazel BUILD/WORKSPACE, *.sln/*.csproj, package.json, deno.json,
+composer.json, Gradle, pom.xml, justfile, mix.exs, stack.yaml, cabal.project,
+pyproject.toml, setup.py, Rakefile, Gemfile, and Makefile.
+
+package.json is used only when it has a scripts.build entry; deno.json needs
+tasks.build and composer.json needs scripts.build. The package.json lockfile
+selects npm, pnpm, yarn, or bun. Glob markers match the first file in the
+project root. CMake and Meson skip configuration when an existing build/ cache
+is found. If nothing matches, `command` is used.
+
+COMMAND PRIORITY					*build-priority*
+
+An explicit shell command always wins. Otherwise build.nvim resolves:
+
+	:Build {cmd}/{task} -> .build.nvim.lua -> detector -> `command`
+
+A single word that matches a discovered task name is treated as a task; all
+other arguments are passed to the shell unchanged.
+
+PROJECT CONFIG						*build-project-config*
+
+With `project_config = true`, build.nvim walks upward looking for
+`.build.nvim.lua`:
+
+>
+  return {
+    command = "odin build src -debug",
+    cwd = "src",            -- relative to the config file's directory
+    env = { ODIN_ROOT = "/opt/odin" },
+    animation = "odin",
+    fps = 12,
+    min_duration = 1800,
+    tail_lines = 20,
+    output_on_failure = true,
+  }
+<
+
+Any global option can be overridden per project. `cwd` defaults to the config
+file's directory. Set `project_config = false` to ignore these files.
+
+NAMED TASKS						*build-tasks*
+
+With `tasks = true`, build.nvim discovers scripts, recipes, and targets from
+package.json, deno.json, composer.json, Makefile, justfile, pyproject.toml,
+.cargo/config.toml, and Odin/V/Zig markers. They are available through
+`:Build {task}`, `:BuildTasks`, and `:Build` completion. Use `task_notify =
+false` to silence the task-resolution message.
+
+Custom rules replace the built-in list:
+
+>
+  require("build").setup({
+    detect = {
+      { file = "BUILDFILE", command = "mybuild --all" },
+      { file = ".custom", resolve = function(dir) return "make -C " .. dir end },
+      { "Makefile", "make -j4" },
+    },
+  })
+<
+
+A function returning a command (or nil) is also accepted.
+
+==============================================================================
+CUSTOM ANIMATIONS					*build-animations*
+
+A scene is a list of frames; a frame is a list of lines. Lines are padded to a
+common width automatically. A flat list of lines becomes a single frame.
+
+>
+  require("build").setup({
+    animation = {
+      { "  (*)  ", "   |   ", "  / \\  " },
+      { "  ( )  ", "   |   ", "  / \\  " },
+    },
+  })
+<
+
+Use "random" to select a different built-in scene on each build, and
+`random_start = true` to start at a random frame within it. Set
+`random_start = false` to always begin at frame 1. Use "none" for no art.
+Switch at runtime with `:lua require("build").set_animation("stickman")`.
+
+The "asciimation" scene is an original tribute inspired by
+https://www.asciimation.co.nz/; the film data itself is not bundled.
+
+Built-in scenes also include "jet", "rocket", "rain", "coffee", "rust", "odin",
+"go", "javascript", and "python". Scene modules live in lua/build/scenes/ and
+are loaded automatically.
+
+==============================================================================
+HIGHLIGHTS						*build-highlights*
+
+These groups are defined with `default = true`, so user highlights win.
+
+  BuildNvimBody		popup background
+  BuildNvimBorder	popup border
+  BuildNvimTitle	popup title
+  BuildNvimStatus	command / spinner line
+  BuildNvimSuccess	[OK] result header
+  BuildNvimFailure	[FAIL] result header
+  BuildNvimMuted	counters, hints, cancel state
+  BuildNvimOutput	output rows
+
+==============================================================================
+HEALTH							*build-health*
+
+:checkhealth build verifies Neovim version, jobstart(), floating windows,
+setup(), the configured command, animation, and detection settings.
+
+==============================================================================
+DEVELOPMENT						*build-development*
+
+  make test		run tests
+  make lint		check formatting
+  make format		format Lua files
+  make typecheck		run lua-language-server
+  make check		lint + typecheck + tests
+  make dev		launch repro/repro.lua
+
+See CONTRIBUTING.md and CHANGELOG.md in the repository root.

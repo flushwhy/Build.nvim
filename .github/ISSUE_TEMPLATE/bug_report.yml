@@ -1,0 +1,64 @@
+name: Bug report
+description: Report a problem with build.nvim
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please reproduce with
+        `nvim -u repro/repro.lua` first and include your `repro.lua` and any
+        logs from `.repro/`.
+  - type: input
+    id: nvim-version
+    attributes:
+      label: Neovim version
+      description: Output of `nvim --version`
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS / shell
+      placeholder: Windows 11 / PowerShell, Ubuntu / bash, macOS / zsh
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: "`setup()` config"
+      description: The options you passed to `require("build").setup({})`
+      render: lua
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a Cargo project
+        2. Run `:Build`
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior / logs
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: checkhealth
+    attributes:
+      label: Output of `:checkhealth build`
+      description: Paste the full output of `:checkhealth build` from the affected Neovim session.
+      render: text
+    validations:
+      required: true
