@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 (2026-11-30)
+
+
+### Features
+
+* add animated builds, detection, tasks, and project config ([8a5d802](https://github.com/flushwhy/Build.nvim/commit/8a5d802205be7b0e0fb59de09d46f9418c08cd7e))
+
 ## [Unreleased]
 
 ### Features
