@@ -1,6 +1,11 @@
 local M = {}
 
+---@class build.output.State
+---@field win integer
+---@field buf integer
+
 local ns = vim.api.nvim_create_namespace("build.nvim.output")
+---@type build.output.State?
 local state = nil
 
 local TAB_WIDTH = 4
@@ -92,11 +97,14 @@ local function apply_highlights(lines, offset)
 end
 
 function M.is_open()
-  return state ~= nil and vim.api.nvim_win_is_valid(state.win) and vim.api.nvim_buf_is_valid(state.buf)
+  local current_state = state
+  return current_state ~= nil
+    and vim.api.nvim_win_is_valid(current_state.win)
+    and vim.api.nvim_buf_is_valid(current_state.buf)
 end
 
 function M.get_state()
-  if not M.is_open() then
+  if not M.is_open() or not state then
     return nil
   end
   return state
@@ -115,7 +123,7 @@ end
 
 --- Replace every line in the output panel. No-op when the panel is closed.
 function M.set_lines(lines, opts)
-  if not M.is_open() then
+  if not M.is_open() or not state then
     return
   end
 
@@ -130,7 +138,7 @@ end
 
 --- Append lines to the output panel. No-op when the panel is closed.
 function M.append(lines)
-  if not M.is_open() then
+  if not M.is_open() or not state then
     return
   end
 

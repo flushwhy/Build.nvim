@@ -288,12 +288,16 @@ function M.build(cmd)
   render(session)
 
   local interval = math.max(1, math.floor(1000 / (cfg.fps or 8)))
-  session.timer = uv.new_timer()
-  session.timer:start(interval, interval, function()
-    vim.schedule(function()
-      render(session)
+  local timer = uv.new_timer()
+  ---@cast timer any
+  if timer then
+    session.timer = timer
+    timer:start(interval, interval, function()
+      vim.schedule(function()
+        render(session)
+      end)
     end)
-  end)
+  end
 
   session.job = runner.run({
     command = resolved,
