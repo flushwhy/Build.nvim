@@ -43,26 +43,44 @@ describe("build.tools", function()
   end)
 
   it("check_tasks returns missing executable issues", function()
-    local issues = Tools.check_tasks({
-      { name = "build", command = "__missing_build_tool__ build" },
-      { name = "ok", command = "cmd /c echo hi" },
-      { name = "test", command = "sudo __missing_test_tool__ --run" },
-    })
-
-    local has_build = false
-    local has_test = false
-    for _, issue in ipairs(issues) do
-      if issue:match("^task build: __missing_build_tool__ not found in PATH$") then
-        has_build = true
+    local original_executable = vim.fn.executable
+    vim.fn.executable = function(exe)
+      if exe == "__build_nvim_ok_tool__" then
+        return 1
       end
-      if issue:match("^task test: __missing_test_tool__ not found in PATH$") then
-        has_test = true
+      if exe == "__missing_build_tool__" or exe == "__missing_test_tool__" then
+        return 0
       end
+      return original_executable(exe)
     end
 
-    assert.is_true(has_build)
-    assert.is_true(has_test)
-    assert.are.equal(2, #issues)
+    local ok, err = pcall(function()
+      local issues = Tools.check_tasks({
+        { name = "build", command = "__missing_build_tool__ build" },
+        { name = "ok", command = "__build_nvim_ok_tool__ --flag" },
+        { name = "test", command = "sudo __missing_test_tool__ --run" },
+      })
+
+      local has_build = false
+      local has_test = false
+      for _, issue in ipairs(issues) do
+        if issue:match("^task build: __missing_build_tool__ not found in PATH$") then
+          has_build = true
+        end
+        if issue:match("^task test: __missing_test_tool__ not found in PATH$") then
+          has_test = true
+        end
+      end
+
+      assert.is_true(has_build)
+      assert.is_true(has_test)
+      assert.are.equal(2, #issues)
+    end)
+
+    vim.fn.executable = original_executable
+    if not ok then
+      error(err, 0)
+    end
   end)
 
   it("report formats found and missing commands", function()

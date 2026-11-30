@@ -72,8 +72,23 @@ directory if you change it, and clean up any temporary files.
 | Workflow | Trigger | Jobs |
 | --- | --- | --- |
 | `ci.yml` | Push/PR to `main` | StyLua lint, typecheck, tests (stable + nightly) |
-| `release-github.yml` | Push to `main` | release-please changelog and GitHub release |
+| `release-github.yml` | Push to `main` | release-please PR, changelog, tag, and GitHub release |
 | `release-luarocks.yml` | Tag `v*.*.*` | LuaRocks publish |
+
+## Releases
+
+Releases are managed by
+[release-please](https://github.com/googleapis/release-please). It owns
+`CHANGELOG.md`, `version.txt`, and `.release-please-manifest.json`, and derives
+version bumps from conventional commit messages on `main`.
+
+When a release PR is merged, release-please creates the `vX.Y.Z` tag and GitHub
+release. That tag triggers `.github/workflows/release-luarocks.yml`, which
+publishes to LuaRocks when `LUAROCKS_API_KEY` is configured.
+
+The release workflow prefers a repository secret named `PAT` and falls back to
+`GITHUB_TOKEN`. A PAT is optional, but needed if you want CI checks to run on
+release PRs created by release-please.
 
 ## Bug reports
 

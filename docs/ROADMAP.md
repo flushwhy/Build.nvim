@@ -1,7 +1,7 @@
 # Roadmap
 
-This file records the current state and near-term ideas. It does not assume a
-remote repository, published package, or release credentials.
+This file records the current state and near-term ideas. Releases are automated
+with release-please; publishing still requires release credentials.
 
 ## Completed
 
@@ -33,8 +33,9 @@ remote repository, published package, or release credentials.
 - Add task history/frecency so frequently used tasks sort first.
 - Stream output into the full-output panel while a build is running.
 - Add an optional animated failure summary with parsed diagnostics.
-- Keep `build.nvim-scm-1.rockspec`, `CHANGELOG.md`, and installation URLs in
-  sync with the repository at https://github.com/flushwhy/Build.nvim.
+- Keep `release-please-config.json`, `.release-please-manifest.json`,
+  `version.txt`, `build.nvim-scm-1.rockspec`, `CHANGELOG.md`, and installation
+  URLs in sync with the repository at https://github.com/flushwhy/Build.nvim.
   No LuaRocks upload or GitHub release is implied by this change.
 
 ## Non-goals for now

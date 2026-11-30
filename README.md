@@ -359,6 +359,11 @@ documentation in [doc/build.txt](doc/build.txt), and the issue/PR templates in
 CI runs on pushes and pull requests to `main`: formatting, typechecking, and
 tests against Neovim stable and nightly.
 
+Releases are managed by
+[release-please](https://github.com/googleapis/release-please) using
+conventional commits. See [CONTRIBUTING.md](CONTRIBUTING.md) for the release
+workflow.
+
 ## License
 
 [MIT](LICENSE) © build.nvim contributors.

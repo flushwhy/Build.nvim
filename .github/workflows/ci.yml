@@ -31,7 +31,7 @@ jobs:
           echo "$HOME/.local/share/lua-language-server/bin" >> "$GITHUB_PATH"
       - name: Typecheck
         run: |
-          echo "VIMRUNTIME=$(nvim --headless -c 'echo $VIMRUNTIME' -c 'q' 2>/dev/null)" >> "$GITHUB_ENV"
+          echo "VIMRUNTIME=$(nvim --headless -c 'lua io.write(vim.env.VIMRUNTIME or "")' -c 'q' 2>/dev/null)" >> "$GITHUB_ENV"
           lua-language-server --check_format=pretty --check lua/ --configpath="$GITHUB_WORKSPACE/.luarc.json" --checklevel=Warning
 
   test:
