@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.1](https://github.com/flushwhy/Build.nvim/compare/v0.1.0...v0.1.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* resolve lua-language-server warnings ([a669b04](https://github.com/flushwhy/Build.nvim/commit/a669b047a50cc89712d3792feb86ba8225954d77))
+
+
+### Continuous Integration
+
+* add release-please and stabilize checks ([8d03bd1](https://github.com/flushwhy/Build.nvim/commit/8d03bd176b410472d9c0fdff6b0ddf7ee0f010f3))
+
 ## [Unreleased]
 
 ### Features
